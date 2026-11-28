@@ -1,0 +1,777 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "Carrier Infinity",
+  "description": {
+    "en": "Control your Carrier Infinity and Bryant Evolution thermostats from Gladys.",
+    "fr": "Pilotez vos thermostats Carrier Infinity et Bryant Evolution depuis Gladys.",
+    "de": "Steuern Sie Ihre Carrier-Infinity- und Bryant-Evolution-Thermostate mit Gladys.",
+    "es": "Controle sus termostatos Carrier Infinity y Bryant Evolution desde Gladys."
+  },
+  "version": "0.0.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-carrier-infinity:0.0.0",
+  "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/gboulvin/Gladys-Carrier-Infinity/main/cover.png",
+  "categories": ["climate"],
+  "keywords": [
+    "carrier",
+    "infinity",
+    "bryant",
+    "evolution",
+    "carrier côr",
+    "hvac",
+    "thermostat",
+    "heat pump",
+    "furnace"
+  ],
+  "countries": ["US", "CA"],
+  "transports": ["cloud"],
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Your Carrier account",
+        "fr": "Votre compte Carrier",
+        "de": "Ihr Carrier-Konto",
+        "es": "Su cuenta Carrier"
+      },
+      "description": {
+        "en": "Use the email and password of the Carrier (or Bryant) mobile app. Your thermostat must already work in that app: the integration reads and controls it through the Carrier cloud.",
+        "fr": "Utilisez l'e-mail et le mot de passe de l'application mobile Carrier (ou Bryant). Votre thermostat doit déjà fonctionner dans cette application : l'intégration le lit et le pilote via le cloud Carrier.",
+        "de": "Verwenden Sie E-Mail-Adresse und Passwort der mobilen Carrier- (oder Bryant-) App. Ihr Thermostat muss in dieser App bereits funktionieren: Die Integration liest und steuert es über die Carrier-Cloud.",
+        "es": "Use el correo y la contraseña de la aplicación móvil de Carrier (o Bryant). Su termostato ya debe funcionar en esa aplicación: la integración lo lee y lo controla a través de la nube de Carrier."
+      },
+      "links": [
+        {
+          "url": "https://www.carrier.com/residential/en/us/products/thermostats/",
+          "label": {
+            "en": "Carrier thermostats",
+            "fr": "Thermostats Carrier",
+            "de": "Carrier-Thermostate",
+            "es": "Termostatos Carrier"
+          }
+        }
+      ]
+    },
+    {
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Carrier account email",
+        "fr": "E-mail du compte Carrier",
+        "de": "E-Mail des Carrier-Kontos",
+        "es": "Correo de la cuenta Carrier"
+      },
+      "placeholder": {
+        "en": "e.g. me@example.com",
+        "fr": "ex. moi@exemple.fr",
+        "de": "z. B. ich@beispiel.de",
+        "es": "p. ej. yo@ejemplo.es"
+      },
+      "required": true
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      },
+      "required": true
+    },
+    {
+      "key": "poll_frequency",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
+      "description": {
+        "en": "How often the Carrier cloud is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du cloud Carrier, en secondes (une minute minimum).",
+        "de": "Wie oft die Carrier-Cloud gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la nube de Carrier, en segundos (un minuto como mínimo)."
+      },
+      "required": false,
+      "default": 120,
+      "min": 60,
+      "max": 3600
+    },
+    {
+      "key": "hold_mode",
+      "type": "select",
+      "label": {
+        "en": "Changes made from Gladys",
+        "fr": "Changements faits depuis Gladys",
+        "de": "Änderungen aus Gladys",
+        "es": "Cambios hechos desde Gladys"
+      },
+      "description": {
+        "en": "How long a set point or preset changed from Gladys holds the zone.",
+        "fr": "Durée pendant laquelle une consigne ou un préréglage changé depuis Gladys maintient la zone.",
+        "de": "Wie lange ein in Gladys geänderter Sollwert oder eine Voreinstellung die Zone hält.",
+        "es": "Cuánto tiempo una consigna o un preajuste cambiado desde Gladys mantiene la zona."
+      },
+      "required": false,
+      "default": "indefinite",
+      "options": [
+        {
+          "value": "indefinite",
+          "label": {
+            "en": "Hold until I resume the program",
+            "fr": "Maintenir jusqu'à la reprise du programme",
+            "de": "Halten, bis ich den Zeitplan fortsetze",
+            "es": "Mantener hasta reanudar el programa"
+          }
+        },
+        {
+          "value": "next_activity",
+          "label": {
+            "en": "Hold until the next program activity",
+            "fr": "Maintenir jusqu'à la prochaine activité du programme",
+            "de": "Halten bis zur nächsten Aktivität des Zeitplans",
+            "es": "Mantener hasta la próxima actividad del programa"
+          }
+        }
+      ]
+    },
+    {
+      "key": "filter_threshold",
+      "type": "number",
+      "label": {
+        "en": "Filter alert threshold (%)",
+        "fr": "Seuil d'alerte du filtre (%)",
+        "de": "Filter-Warnschwelle (%)",
+        "es": "Umbral de alerta del filtro (%)"
+      },
+      "description": {
+        "en": "Remaining filter life under which the \"Filter life low\" scene trigger fires.",
+        "fr": "Vie restante du filtre sous laquelle le déclencheur de scène « Filtre bientôt usé » se déclenche.",
+        "de": "Verbleibende Filterlebensdauer, unter der der Szenenauslöser „Filter fast verbraucht“ auslöst.",
+        "es": "Vida restante del filtro por debajo de la cual se activa el disparador de escena «Filtro casi gastado»."
+      },
+      "required": false,
+      "default": 10,
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "actions": [
+    {
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Carrier connection",
+        "fr": "Tester la connexion Carrier",
+        "de": "Carrier-Verbindung testen",
+        "es": "Probar la conexión Carrier"
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "key": "resume_all_schedules",
+      "label": {
+        "en": "Resume the program of every zone",
+        "fr": "Reprendre le programme de toutes les zones",
+        "de": "Zeitplan aller Zonen fortsetzen",
+        "es": "Reanudar el programa de todas las zonas"
+      },
+      "timeout_seconds": 60
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "zone_conditioning_changed",
+      "label": {
+        "en": "Zone starts or stops heating/cooling",
+        "fr": "Une zone commence ou arrête de chauffer/refroidir",
+        "de": "Zone beginnt oder beendet Heizen/Kühlen",
+        "es": "Una zona empieza o deja de calentar/enfriar"
+      },
+      "description": {
+        "en": "The equipment of a Carrier zone changed state: heating, cooling or idle.",
+        "fr": "L'équipement d'une zone Carrier a changé d'état : chauffe, refroidit ou au repos.",
+        "de": "Die Anlage einer Carrier-Zone hat ihren Zustand geändert: heizt, kühlt oder ruht.",
+        "es": "El equipo de una zona Carrier cambió de estado: calentando, enfriando o en reposo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Zone", "fr": "Zone", "de": "Zone", "es": "Zona" }
+        },
+        {
+          "key": "state",
+          "type": "multi_select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "heating",
+              "label": { "en": "Heating", "fr": "Chauffe", "de": "Heizt", "es": "Calentando" }
+            },
+            {
+              "value": "cooling",
+              "label": { "en": "Cooling", "fr": "Refroidit", "de": "Kühlt", "es": "Enfriando" }
+            },
+            {
+              "value": "idle",
+              "label": { "en": "Idle", "fr": "Au repos", "de": "Ruhend", "es": "En reposo" }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Zone name",
+            "fr": "Nom de la zone",
+            "de": "Zonenname",
+            "es": "Nombre de la zona"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Zone temperature",
+            "fr": "Température de la zone",
+            "de": "Zonentemperatur",
+            "es": "Temperatura de la zona"
+          }
+        }
+      ]
+    },
+    {
+      "key": "system_connection_changed",
+      "label": {
+        "en": "Carrier system goes offline or online",
+        "fr": "Le système Carrier se déconnecte ou se reconnecte",
+        "de": "Carrier-System geht offline oder online",
+        "es": "El sistema Carrier se desconecta o se reconecta"
+      },
+      "description": {
+        "en": "The thermostat lost or recovered its connection to the Carrier cloud.",
+        "fr": "Le thermostat a perdu ou retrouvé sa connexion au cloud Carrier.",
+        "de": "Das Thermostat hat die Verbindung zur Carrier-Cloud verloren oder wiederhergestellt.",
+        "es": "El termostato perdió o recuperó su conexión con la nube de Carrier."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "System", "fr": "Système", "de": "System", "es": "Sistema" }
+        },
+        {
+          "key": "status",
+          "type": "select",
+          "label": { "en": "Status", "fr": "Statut", "de": "Status", "es": "Estado" },
+          "options": [
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            },
+            {
+              "value": "online",
+              "label": { "en": "Online", "fr": "En ligne", "de": "Online", "es": "En línea" }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "status",
+          "type": "string",
+          "label": { "en": "Status", "fr": "Statut", "de": "Status", "es": "Estado" }
+        },
+        {
+          "key": "system",
+          "type": "string",
+          "label": {
+            "en": "System name",
+            "fr": "Nom du système",
+            "de": "Systemname",
+            "es": "Nombre del sistema"
+          }
+        }
+      ]
+    },
+    {
+      "key": "filter_life_low",
+      "label": {
+        "en": "Filter life low",
+        "fr": "Filtre bientôt usé",
+        "de": "Filter fast verbraucht",
+        "es": "Filtro casi gastado"
+      },
+      "description": {
+        "en": "The remaining filter life dropped under the threshold of the configuration.",
+        "fr": "La vie restante du filtre est passée sous le seuil de la configuration.",
+        "de": "Die verbleibende Filterlebensdauer ist unter die Schwelle der Konfiguration gefallen.",
+        "es": "La vida restante del filtro bajó del umbral de la configuración."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "System", "fr": "Système", "de": "System", "es": "Sistema" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "remaining",
+          "type": "number",
+          "label": {
+            "en": "Filter life remaining (%)",
+            "fr": "Vie restante du filtre (%)",
+            "de": "Verbleibende Filterlebensdauer (%)",
+            "es": "Vida restante del filtro (%)"
+          }
+        },
+        {
+          "key": "system",
+          "type": "string",
+          "label": {
+            "en": "System name",
+            "fr": "Nom du système",
+            "de": "Systemname",
+            "es": "Nombre del sistema"
+          }
+        }
+      ]
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "set_zone_activity",
+      "label": {
+        "en": "Set a zone activity",
+        "fr": "Changer l'activité d'une zone",
+        "de": "Aktivität einer Zone festlegen",
+        "es": "Cambiar la actividad de una zona"
+      },
+      "description": {
+        "en": "Hold a zone on Home, Away, Sleep, Wake or Manual, or resume its program.",
+        "fr": "Maintient une zone sur Maison, Absent, Nuit, Réveil ou Manuel, ou reprend son programme.",
+        "de": "Hält eine Zone auf Zuhause, Abwesend, Schlafen, Aufwachen oder Manuell, oder setzt ihren Zeitplan fort.",
+        "es": "Mantiene una zona en Casa, Ausente, Dormir, Despertar o Manual, o reanuda su programa."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Zone", "fr": "Zone", "de": "Zone", "es": "Zona" },
+          "required": true
+        },
+        {
+          "key": "activity",
+          "type": "select",
+          "label": { "en": "Activity", "fr": "Activité", "de": "Aktivität", "es": "Actividad" },
+          "required": true,
+          "default": "schedule",
+          "options": [
+            {
+              "value": "schedule",
+              "label": {
+                "en": "Resume the program",
+                "fr": "Reprendre le programme",
+                "de": "Zeitplan fortsetzen",
+                "es": "Reanudar el programa"
+              }
+            },
+            {
+              "value": "home",
+              "label": { "en": "Home", "fr": "Maison", "de": "Zuhause", "es": "En casa" }
+            },
+            {
+              "value": "away",
+              "label": { "en": "Away", "fr": "Absent", "de": "Abwesend", "es": "Ausente" }
+            },
+            {
+              "value": "sleep",
+              "label": { "en": "Sleep", "fr": "Nuit", "de": "Schlafen", "es": "Dormir" }
+            },
+            {
+              "value": "wake",
+              "label": { "en": "Wake", "fr": "Réveil", "de": "Aufwachen", "es": "Despertar" }
+            },
+            {
+              "value": "manual",
+              "label": { "en": "Manual", "fr": "Manuel", "de": "Manuell", "es": "Manual" }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "applied",
+          "type": "boolean",
+          "label": { "en": "Applied", "fr": "Appliqué", "de": "Angewendet", "es": "Aplicado" }
+        }
+      ]
+    },
+    {
+      "key": "set_zone_setpoints",
+      "label": {
+        "en": "Set zone set points",
+        "fr": "Régler les consignes d'une zone",
+        "de": "Sollwerte einer Zone einstellen",
+        "es": "Ajustar las consignas de una zona"
+      },
+      "description": {
+        "en": "Write the heating and/or cooling set point, then hold the zone on Manual.",
+        "fr": "Écrit la consigne de chauffage et/ou de refroidissement, puis maintient la zone sur Manuel.",
+        "de": "Schreibt den Heiz- und/oder Kühlsollwert und hält die Zone dann auf Manuell.",
+        "es": "Escribe la consigna de calefacción y/o refrigeración y mantiene la zona en Manual."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Zone", "fr": "Zone", "de": "Zone", "es": "Zona" },
+          "required": true
+        },
+        {
+          "key": "heat_setpoint",
+          "type": "number",
+          "label": {
+            "en": "Heating set point",
+            "fr": "Consigne de chauffage",
+            "de": "Heizsollwert",
+            "es": "Consigna de calefacción"
+          },
+          "description": {
+            "en": "In the unit of the thermostat (°F or °C). Empty: unchanged.",
+            "fr": "Dans l'unité du thermostat (°F ou °C). Vide : inchangée.",
+            "de": "In der Einheit des Thermostats (°F oder °C). Leer: unverändert.",
+            "es": "En la unidad del termostato (°F o °C). Vacía: sin cambios."
+          },
+          "min": 10,
+          "max": 90
+        },
+        {
+          "key": "cool_setpoint",
+          "type": "number",
+          "label": {
+            "en": "Cooling set point",
+            "fr": "Consigne de refroidissement",
+            "de": "Kühlsollwert",
+            "es": "Consigna de refrigeración"
+          },
+          "description": {
+            "en": "In the unit of the thermostat (°F or °C). Empty: unchanged.",
+            "fr": "Dans l'unité du thermostat (°F ou °C). Vide : inchangée.",
+            "de": "In der Einheit des Thermostats (°F oder °C). Leer: unverändert.",
+            "es": "En la unidad del termostato (°F o °C). Vacía: sin cambios."
+          },
+          "min": 10,
+          "max": 90
+        }
+      ],
+      "outputs": [
+        {
+          "key": "applied",
+          "type": "boolean",
+          "label": { "en": "Applied", "fr": "Appliqué", "de": "Angewendet", "es": "Aplicado" }
+        },
+        {
+          "key": "heat_setpoint",
+          "type": "number",
+          "label": {
+            "en": "Heating set point",
+            "fr": "Consigne de chauffage",
+            "de": "Heizsollwert",
+            "es": "Consigna de calefacción"
+          }
+        },
+        {
+          "key": "cool_setpoint",
+          "type": "number",
+          "label": {
+            "en": "Cooling set point",
+            "fr": "Consigne de refroidissement",
+            "de": "Kühlsollwert",
+            "es": "Consigna de refrigeración"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_zone_fan",
+      "label": {
+        "en": "Set the fan of a zone",
+        "fr": "Régler la ventilation d'une zone",
+        "de": "Lüfter einer Zone einstellen",
+        "es": "Ajustar el ventilador de una zona"
+      },
+      "description": {
+        "en": "Fan speed of the activity the zone currently runs.",
+        "fr": "Vitesse de ventilation de l'activité en cours de la zone.",
+        "de": "Lüfterstufe der aktuellen Aktivität der Zone.",
+        "es": "Velocidad del ventilador de la actividad actual de la zona."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Zone", "fr": "Zone", "de": "Zone", "es": "Zona" },
+          "required": true
+        },
+        {
+          "key": "fan",
+          "type": "select",
+          "label": { "en": "Fan", "fr": "Ventilation", "de": "Lüfter", "es": "Ventilador" },
+          "required": true,
+          "default": "off",
+          "options": [
+            { "value": "off", "label": { "en": "Auto", "fr": "Auto", "de": "Auto", "es": "Auto" } },
+            {
+              "value": "low",
+              "label": { "en": "Low", "fr": "Faible", "de": "Niedrig", "es": "Baja" }
+            },
+            {
+              "value": "med",
+              "label": { "en": "Medium", "fr": "Moyenne", "de": "Mittel", "es": "Media" }
+            },
+            {
+              "value": "high",
+              "label": { "en": "High", "fr": "Forte", "de": "Hoch", "es": "Alta" }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "applied",
+          "type": "boolean",
+          "label": { "en": "Applied", "fr": "Appliqué", "de": "Angewendet", "es": "Aplicado" }
+        }
+      ]
+    },
+    {
+      "key": "set_system_mode",
+      "label": {
+        "en": "Set the system mode",
+        "fr": "Changer le mode du système",
+        "de": "Systemmodus einstellen",
+        "es": "Cambiar el modo del sistema"
+      },
+      "description": {
+        "en": "Off, heat, cool, auto or fan only, for every zone of the system.",
+        "fr": "Arrêt, chauffage, climatisation, auto ou ventilation, pour toutes les zones du système.",
+        "de": "Aus, Heizen, Kühlen, Auto oder nur Lüfter, für alle Zonen des Systems.",
+        "es": "Apagado, calor, frío, auto o solo ventilador, para todas las zonas del sistema."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "System or zone",
+            "fr": "Système ou zone",
+            "de": "System oder Zone",
+            "es": "Sistema o zona"
+          },
+          "required": true
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": { "en": "Mode", "fr": "Mode", "de": "Modus", "es": "Modo" },
+          "required": true,
+          "default": "auto",
+          "options": [
+            {
+              "value": "off",
+              "label": { "en": "Off", "fr": "Arrêt", "de": "Aus", "es": "Apagado" }
+            },
+            {
+              "value": "heat",
+              "label": { "en": "Heat", "fr": "Chauffage", "de": "Heizen", "es": "Calor" }
+            },
+            {
+              "value": "cool",
+              "label": { "en": "Cool", "fr": "Climatisation", "de": "Kühlen", "es": "Frío" }
+            },
+            {
+              "value": "auto",
+              "label": { "en": "Auto", "fr": "Auto", "de": "Auto", "es": "Auto" }
+            },
+            {
+              "value": "fanonly",
+              "label": {
+                "en": "Fan only",
+                "fr": "Ventilation seule",
+                "de": "Nur Lüfter",
+                "es": "Solo ventilador"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "applied",
+          "type": "boolean",
+          "label": { "en": "Applied", "fr": "Appliqué", "de": "Angewendet", "es": "Aplicado" }
+        }
+      ]
+    },
+    {
+      "key": "set_vacation",
+      "label": {
+        "en": "Turn Vacation on or off",
+        "fr": "Activer ou désactiver Vacances",
+        "de": "Urlaub ein- oder ausschalten",
+        "es": "Activar o desactivar Vacaciones"
+      },
+      "description": {
+        "en": "The system-wide Vacation mode, with the dates and set points of the thermostat.",
+        "fr": "Le mode Vacances du système, avec les dates et consignes du thermostat.",
+        "de": "Der systemweite Urlaubsmodus, mit den Daten und Sollwerten des Thermostats.",
+        "es": "El modo Vacaciones del sistema, con las fechas y consignas del termostato."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "System or zone",
+            "fr": "Système ou zone",
+            "de": "System oder Zone",
+            "es": "Sistema o zona"
+          },
+          "required": true
+        },
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "label": {
+            "en": "Vacation on",
+            "fr": "Vacances activées",
+            "de": "Urlaub an",
+            "es": "Vacaciones activadas"
+          },
+          "default": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "applied",
+          "type": "boolean",
+          "label": { "en": "Applied", "fr": "Appliqué", "de": "Angewendet", "es": "Aplicado" }
+        }
+      ]
+    },
+    {
+      "key": "resume_all_schedules",
+      "label": {
+        "en": "Resume every program",
+        "fr": "Reprendre tous les programmes",
+        "de": "Alle Zeitpläne fortsetzen",
+        "es": "Reanudar todos los programas"
+      },
+      "description": {
+        "en": "Clear the hold of every Carrier zone: each one follows its program again.",
+        "fr": "Annule le maintien de toutes les zones Carrier : chacune suit à nouveau son programme.",
+        "de": "Hebt das Halten aller Carrier-Zonen auf: Jede folgt wieder ihrem Zeitplan.",
+        "es": "Anula el mantenimiento de todas las zonas Carrier: cada una vuelve a seguir su programa."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "resumed",
+          "type": "number",
+          "label": {
+            "en": "Zones resumed",
+            "fr": "Zones reprises",
+            "de": "Fortgesetzte Zonen",
+            "es": "Zonas reanudadas"
+          }
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "key": "carrier_overview",
+      "label": {
+        "en": "Carrier overview",
+        "fr": "Vue d'ensemble Carrier",
+        "de": "Carrier-Übersicht",
+        "es": "Resumen Carrier"
+      },
+      "description": {
+        "en": "Zone and outdoor temperatures, system state, filter life.",
+        "fr": "Températures des zones et extérieure, état du système, vie du filtre.",
+        "de": "Zonen- und Außentemperaturen, Systemzustand, Filterlebensdauer.",
+        "es": "Temperaturas de las zonas y exterior, estado del sistema, vida del filtro."
+      },
+      "icon": "thermometer",
+      "action_timeout_seconds": 60
+    },
+    {
+      "key": "carrier_zone",
+      "label": {
+        "en": "Carrier zone",
+        "fr": "Zone Carrier",
+        "de": "Carrier-Zone",
+        "es": "Zona Carrier"
+      },
+      "description": {
+        "en": "One zone: temperature, humidity, set points, activity and presets.",
+        "fr": "Une zone : température, humidité, consignes, activité et préréglages.",
+        "de": "Eine Zone: Temperatur, Feuchtigkeit, Sollwerte, Aktivität und Voreinstellungen.",
+        "es": "Una zona: temperatura, humedad, consignas, actividad y preajustes."
+      },
+      "icon": "sliders",
+      "settings": [
+        {
+          "key": "zone",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Zone", "fr": "Zone", "de": "Zone", "es": "Zona" },
+          "required": true
+        }
+      ]
+    }
+  ]
+}
