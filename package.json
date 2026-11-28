@@ -1,6 +1,6 @@
 {
   "name": "gladys-carrier-infinity",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Gladys Assistant external integration for Carrier Infinity / Bryant Evolution thermostats (Carrier cloud).",
   "type": "module",
